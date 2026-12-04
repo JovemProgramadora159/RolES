@@ -17,6 +17,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<BdConexao>();
 builder.Services.AddScoped<UsuarioServicos>();
 builder.Services.AddScoped<TokenServicos>();
+builder.Services.AddScoped<EventoServicos>();
 
 // Cadastro de JWT Bearer
 builder.Services.AddAuthentication(modelos =>
@@ -141,5 +142,21 @@ app.MapGet("/eu", (ClaimsPrincipal usuario) =>
         });
     })
     .RequireAuthorization();
+
+app.MapPost("/evento", async (CadastroEventoDto corpo, ClaimsPrincipal usuario, EventoServicos eServicos) =>
+{
+    var novoEvento = new Evento(corpo.Titulo, corpo.Descricao, corpo.Cep, corpo.Logradouro, corpo.Numero,
+        corpo.DataEvento);
+    var id = Convert.ToInt32(usuario.FindFirstValue(ClaimTypes.NameIdentifier));
+    await eServicos.AdicionarEventoAsync(novoEvento, id);
+    return Results.Created();
+}).RequireAuthorization();
+
+app.MapGet("/eventos", async (EventoServicos eServicos, CancellationToken cancellationToken) =>
+{
+    var eventos = await eServicos.PegarTodosEventosAsync(cancellationToken);
+    return Results.Ok(eventos);
+});
+
 
 app.Run();

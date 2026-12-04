@@ -1,0 +1,14 @@
+﻿<div class="card col-4" style="width: 18rem;">
+    <img src="https://placehold.co/286x180.png" class="card-img-top" alt="...">
+    <div class="card-body">
+        <h5 class="card-title">@Titulo</h5>
+        <p class="card-text">@Local</p>
+        <a href="#" class="btn btn-primary">Saber Mais</a>
+    </div>
+</div>
+
+@code
+{
+    [Parameter] public string Titulo { get; set; } = string.Empty;
+    [Parameter] public string Local { get; set; } = string.Empty;
+}
